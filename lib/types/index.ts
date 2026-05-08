@@ -230,6 +230,8 @@ export type ProjectStatus = 'draft' | 'processing' | 'ready' | 'exported'
 
 export interface Project {
   id: Id
+  workspaceId?: Id
+  createdBy?: Id
   title: string
   status: ProjectStatus
   createdAt: string
@@ -651,6 +653,9 @@ export type AssetKind = 'upload' | 'music' | 'broll' | 'font' | 'logo'
 
 export interface AssetItem {
   id: Id
+  workspaceId?: Id
+  projectId?: Id
+  createdBy?: Id
   kind: AssetKind
   name: string
   createdAt: string

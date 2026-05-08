@@ -7,6 +7,7 @@ import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
+  Boxes,
   ChevronsLeft,
   ChevronsRight,
   FolderKanban,
@@ -58,6 +59,7 @@ const BASE_MENU_ITEMS: MenuItem[] = [
   { key: 'studio', label: 'Studio', href: '/', icon: LayoutDashboard },
   { key: 'projects', label: 'Projects', href: '/projects', icon: FolderKanban },
   { key: 'library', label: 'Library', href: '/assets', icon: LibraryBig },
+  { key: 'bucket', label: 'Bucket', href: '/workspace-bucket', icon: Boxes },
   { key: 'editor', label: 'Editor', href: '/editor', icon: Wand2 },
   { key: 'settings', label: 'Settings', href: '/settings', icon: Settings },
 ]

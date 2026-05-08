@@ -7,6 +7,8 @@ import { BILLING_DASHBOARD_PATH } from '@/lib/billing'
 import { getBillingPlanDefinition, isBillingPlanId } from '@/lib/billing-plans'
 import { createClient } from '@/lib/supabase/server'
 import { getStripeClient, getStripePriceEnvName, getStripePriceId } from '@/lib/stripe'
+import { canAccessWorkspaceAction } from '@/lib/workspaces/permissions'
+import { resolveActiveWorkspaceContext } from '@/lib/workspaces/active'
 
 const checkoutRequestSchema = z.object({
   planId: z.string(),
@@ -57,6 +59,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Please sign in before starting checkout.' }, { status: 401 })
     }
 
+    const workspaceContext = await resolveActiveWorkspaceContext({
+      supabase,
+      userId: user.id,
+      request,
+    })
+
+    if (!canAccessWorkspaceAction(workspaceContext.currentRole, 'subscriptions:manage')) {
+      return NextResponse.json(
+        { error: 'Only workspace owners and admins can manage billing.' },
+        { status: 403 },
+      )
+    }
+
     // Use a more robust origin detection for proxies and local dev
     const headersList = await headers()
     const host = headersList.get('host') || new URL(request.url).host
@@ -90,12 +105,14 @@ export async function POST(request: Request) {
       metadata: {
         planId: payload.planId,
         userId: user.id,
+        workspaceId: workspaceContext.currentWorkspace.id,
         nextPath,
       },
       subscription_data: {
         metadata: {
           planId: payload.planId,
           userId: user.id,
+          workspaceId: workspaceContext.currentWorkspace.id,
           nextPath,
         },
       },

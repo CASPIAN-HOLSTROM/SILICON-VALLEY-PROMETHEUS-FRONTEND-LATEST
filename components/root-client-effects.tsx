@@ -2,6 +2,8 @@
 
 import dynamic from 'next/dynamic'
 
+import { WorkspaceClientBootstrap } from '@/components/workspaces/workspace-client-bootstrap'
+
 const AppToaster = dynamic(() => import('@/components/ui/app-toaster').then((mod) => mod.AppToaster), {
   ssr: false,
 })
@@ -16,6 +18,7 @@ const CinematicClickRipple = dynamic(
 export function RootClientEffects() {
   return (
     <>
+      <WorkspaceClientBootstrap />
       <CinematicClickRipple />
       <AppToaster />
     </>

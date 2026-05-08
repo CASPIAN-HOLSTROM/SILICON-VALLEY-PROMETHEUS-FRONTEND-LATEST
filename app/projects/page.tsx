@@ -1,11 +1,13 @@
 'use client'
 
 import * as React from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { formatDistanceToNow } from 'date-fns'
 import { FileText, FileVideo2, Folder, Search } from 'lucide-react'
 
 import { PrometheusShell } from '@/components/prometheus-shell'
+import { WorkspaceSelector } from '@/components/workspaces/workspace-selector'
 import { Input } from '@/components/ui/input'
 import { rememberCurrentPathForEditorReturn } from '@/lib/editor-navigation'
 import type { Project, ProjectStatus } from '@/lib/types'
@@ -14,6 +16,11 @@ import { cn } from '@/lib/utils'
 const OWNER_EMAILS = ['you@prometheus.local', 'studio@prometheus.local', 'team@prometheus.local']
 
 type ProjectsApiResponse = {
+  workspace?: {
+    id: string
+    name: string
+  }
+  role?: 'owner' | 'admin' | 'editor' | 'viewer'
   projects?: Project[]
   error?: string
 }
@@ -35,6 +42,8 @@ export default function ProjectsPage() {
   const [query, setQuery] = React.useState('')
   const [statusFilter, setStatusFilter] = React.useState<StatusFilter>('all')
   const [projects, setProjects] = React.useState<Project[]>([])
+  const [workspace, setWorkspace] = React.useState<ProjectsApiResponse['workspace'] | null>(null)
+  const [role, setRole] = React.useState<ProjectsApiResponse['role'] | null>(null)
   const [brokenPreviewIds, setBrokenPreviewIds] = React.useState<Record<string, true>>({})
   const [isLoading, setIsLoading] = React.useState(true)
   const [error, setError] = React.useState<string | null>(null)
@@ -60,11 +69,15 @@ export default function ProjectsPage() {
         }
 
         if (isDisposed) return
+        setWorkspace(payload?.workspace ?? null)
+        setRole(payload?.role ?? null)
         setProjects(Array.isArray(payload?.projects) ? payload.projects : [])
       } catch (err) {
         if (isDisposed || controller.signal.aborted) return
         const message = err instanceof Error ? err.message : 'Unable to load projects'
         setError(message)
+        setWorkspace(null)
+        setRole(null)
         setProjects([])
       } finally {
         if (!isDisposed) setIsLoading(false)
@@ -119,19 +132,42 @@ export default function ProjectsPage() {
                 <div>
                   <div className="text-lg font-medium text-white/94">Project Folders</div>
                   <div className="mt-1 text-xs text-white/56">
-                    Read-only mode: projects are managed in Xano and synced to this view.
+                    The active workspace fence applies here. You are only seeing rows from the current workspace bucket.
                   </div>
                 </div>
 
-                <div className="relative w-full max-w-[390px]">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-white/35" />
-                  <Input
-                    value={query}
-                    onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Search projects"
-                    className="h-10 rounded-xl border-white/16 bg-white/[0.06] pl-9 text-sm text-white/90 placeholder:text-white/42"
-                  />
+                <div className="flex w-full flex-col gap-3 lg:max-w-[720px] lg:flex-row lg:items-center lg:justify-end">
+                  <WorkspaceSelector className="justify-end" compact />
+                  <div className="relative w-full max-w-[390px]">
+                    <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-white/35" />
+                    <Input
+                      value={query}
+                      onChange={(event) => setQuery(event.target.value)}
+                      placeholder="Search projects"
+                      className="h-10 rounded-xl border-white/16 bg-white/[0.06] pl-9 text-sm text-white/90 placeholder:text-white/42"
+                    />
+                  </div>
                 </div>
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-white/48">
+                <span className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5">
+                  Workspace: {workspace?.name ?? (isLoading ? 'Loading...' : 'Unavailable')}
+                </span>
+                <span className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5">
+                  Role: {role ?? (isLoading ? 'Loading...' : 'Unavailable')}
+                </span>
+                {workspace?.id ? (
+                  <span className="rounded-full border border-white/12 bg-white/[0.04] px-3 py-1.5 font-mono">
+                    {workspace.id}
+                  </span>
+                ) : null}
+                <Link
+                  href="/workspace-bucket"
+                  className="rounded-full border border-[#7ebcff]/20 bg-[#7ebcff]/10 px-3 py-1.5 text-[#d8ebff] transition hover:border-[#7ebcff]/35"
+                >
+                  Open Prometheus Bucket
+                </Link>
               </div>
 
               <div className="mt-3 flex flex-wrap gap-2">
