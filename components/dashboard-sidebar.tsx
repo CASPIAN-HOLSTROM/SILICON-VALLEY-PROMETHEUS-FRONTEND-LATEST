@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 
 import { rememberCurrentPathForEditorReturn } from '@/lib/editor-navigation'
-import { getMostRecentProject, PROJECTS_UPDATED_EVENT } from '@/lib/mock'
+import { projects, PROJECTS_UPDATED_EVENT } from '@/lib/projects'
 import { cn } from '@/lib/utils'
 
 interface MenuItem {
@@ -87,7 +87,7 @@ export function DashboardSidebar() {
 
   useEffect(() => {
     const syncEditorHref = () => {
-      const mostRecentProject = getMostRecentProject()
+      const mostRecentProject = projects.list()[0]
       setEditorHref(pathname.startsWith('/editor/') ? pathname : mostRecentProject ? `/editor/${mostRecentProject.id}` : '/editor')
     }
 

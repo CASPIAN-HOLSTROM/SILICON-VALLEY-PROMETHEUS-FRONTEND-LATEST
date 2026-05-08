@@ -79,7 +79,7 @@ import { useStableReducedMotion } from '@/hooks/use-stable-reduced-motion'
 import { buildRevealVariants } from '@/lib/motion'
 import { buildCinematicAnimationPlan } from '@/lib/cinematic/animation-planner'
 import { cn } from '@/lib/utils'
-import { createProcessingJob, getJobStatus, getProject, setJobAnimationPlan, startProcessing, upsertProject } from '@/lib/mock'
+import { projects } from '@/lib/projects'
 import { analyzeMusicIntent } from '@/lib/music-intent'
 import { queuePreviewRevisionRequest } from '@/lib/editorial-frame/mock-preview-api'
 import { getSessionSourcePreview, setSessionSourcePreview } from '@/lib/source-preview-session'
@@ -3374,8 +3374,8 @@ export default function EditorPage() {
     const syncState = () => {
       if (!active) return
 
-      const nextProject = getProject(projectId)
-      const nextJob = getJobStatus(projectId)
+      const nextProject = projects.get(projectId)
+      const nextJob = projects.getJob(projectId)
 
       setProject(nextProject)
       setJob(nextJob)
@@ -3471,14 +3471,8 @@ export default function EditorPage() {
     if (!project?.sourceAssetId || !persistedPreviewUrl) return
     if (!project.thumbnailUrl || !project.thumbnailUrl.startsWith('blob:')) return
 
-    const nextProject: Project = {
-      ...project,
-      thumbnailUrl: '',
-      updatedAt: new Date().toISOString(),
-    }
-
-    upsertProject(nextProject)
-    setProject(nextProject)
+    const nextProject = projects.update(project.id, { thumbnailUrl: '' })
+    if (nextProject) setProject(nextProject)
   }, [persistedPreviewUrl, project])
 
   React.useEffect(() => {
@@ -3733,7 +3727,8 @@ export default function EditorPage() {
       registry: cinematicRegistry,
     })
 
-    const updatedJob = setJobAnimationPlan(projectId, nextPlan)
+    projects.setAnimationPlan(projectId, nextPlan)
+    const updatedJob = projects.getJob(projectId)
     if (updatedJob) {
       setJob(updatedJob)
     }
@@ -3963,15 +3958,12 @@ export default function EditorPage() {
       const prompt = request.prompt.trim()
       if (!prompt) return
 
-      const nextJob = createProcessingJob({
-        projectId,
-        input: {
-          prompt,
-          sources: sourceList,
-          styleId: request.styleTemplate.id,
-        },
+      const startedJob = projects.process(projectId, {
+        prompt,
+        sources: sourceList,
+        styleId: request.styleTemplate.id,
       })
-      const startedJob = startProcessing(nextJob)
+      const nextJob = startedJob
       const fallbackPlan = buildFallbackEditAnimationPlan({
         projectId,
         projectTitle: project?.title ?? 'Untitled Project',
@@ -3980,7 +3972,8 @@ export default function EditorPage() {
         sourceLabel: sourceAssetLabel ?? project?.title ?? null,
         styleTemplate: request.styleTemplate,
       })
-      const jobWithFallbackPlan = setJobAnimationPlan(projectId, fallbackPlan) ?? startedJob
+      projects.setAnimationPlan(projectId, fallbackPlan)
+      const jobWithFallbackPlan = projects.getJob(projectId) ?? startedJob
 
       setJob(jobWithFallbackPlan)
       previewPlaybackIntentRef.current = 'paused'
@@ -4299,17 +4292,14 @@ export default function EditorPage() {
           })
         }
 
-        const nextProject: Project = {
-          ...project,
+        const nextProject = projects.update(project.id, {
           sourceAssetId: stagedSource.assetId,
           previewKind: stagedSource.previewKind ?? 'video',
           thumbnailUrl: '',
           sourceProfile: stagedSource.sourceProfile ?? project.sourceProfile,
-          updatedAt: new Date().toISOString(),
-        }
+        })
 
-        upsertProject(nextProject)
-        setProject(nextProject)
+        if (nextProject) setProject(nextProject)
 
         setPreviewPlaying(false)
         previewPlaybackIntentRef.current = 'paused'

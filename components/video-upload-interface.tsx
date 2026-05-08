@@ -56,12 +56,13 @@ import {
     inspectSourceFile,
 } from "@/lib/media/source-profile";
 import { clearPendingEditorNavigation, getPendingEditorNavigation, markPendingEditorNavigation, rememberCurrentPathForEditorReturn } from "@/lib/editor-navigation";
-import { createProcessingJob, createProject, getActiveStyleId, getMostRecentProject, startProcessing as persistStartProcessing, setActiveStyleId as persistActiveStyleId } from "@/lib/mock";
+import { projects } from "@/lib/projects";
 import { buildBillingHref, hasBillingAccess } from "@/lib/billing";
 import { setSessionSourcePreview } from "@/lib/source-preview-session";
 import type { SourceProfile } from "@/lib/types";
 import { useSourceStage } from "@/hooks/use-source-stage";
 import { toast } from "sonner";
+import { PROJECTS_UPDATED_EVENT } from "@/lib/projects";
 
 type AirtableImageArchiveResponse = {
     ok?: boolean;
@@ -1332,7 +1333,7 @@ export function VideoUploadInterface() {
     const useGlassUploadPopup = true;
 
     useEffect(() => {
-        const id = getActiveStyleId();
+        const id = projects.getActiveStyleId();
         setActiveStyleId(id && id.length > 0 ? id : null);
     }, []);
 
@@ -1411,7 +1412,7 @@ export function VideoUploadInterface() {
 
     useEffect(() => {
         const cancelIdleWork = scheduleWhenBrowserIsIdle(() => {
-            const warmProject = getMostRecentProject();
+            const warmProject = projects.list()[0];
             if (warmProject) {
                 void router.prefetch(`/editor/${warmProject.id}`);
                 return;
@@ -1500,10 +1501,9 @@ export function VideoUploadInterface() {
                 resolvedSourceProfile = settledSource.sourceProfile ?? resolvedSourceProfile;
             }
 
-            const project = createProject({
+            const project = projects.create({
                 title: nextProjectTitle || "PROMETHEUS Project",
                 previewKind: resolvedPreviewKind ?? undefined,
-                sourceProfile: resolvedSourceProfile ?? undefined,
                 sourceAssetId: resolvedSourceAssetId ?? undefined,
             });
 
@@ -1516,18 +1516,15 @@ export function VideoUploadInterface() {
                 });
             }
 
-            const nextJob = createProcessingJob({
-                projectId: project.id,
-                input: {
-                    prompt,
-                    sources: [
-                        ...attachments,
-                        ...creatorMentions.map((creator) => `Creator: ${creator.name}`),
-                    ],
-                    styleId: activeStyleId ?? undefined,
-                },
+            projects.process(project.id, {
+                prompt,
+                sources: [
+                    ...attachments,
+                    ...creatorMentions.map((creator) => `Creator: ${creator.name}`),
+                ],
+                styleId: activeStyleId ?? undefined,
             });
-            persistStartProcessing(nextJob);
+
             const editorRoute = `/editor/${project.id}`;
             rememberCurrentPathForEditorReturn();
             markPendingEditorNavigation(editorRoute);
@@ -1594,7 +1591,7 @@ export function VideoUploadInterface() {
 
     const clearActiveStyle = useCallback(() => {
         setActiveStyleId(null);
-        persistActiveStyleId(null);
+        projects.setActiveStyleId(null);
     }, []);
 
     const clearPendingUpload = () => {
@@ -2570,7 +2567,7 @@ export function VideoUploadInterface() {
                                         key={template.id}
                                         onClick={() => {
                                             setActiveStyleId(template.id);
-                                            persistActiveStyleId(template.id);
+                                            projects.setActiveStyleId(template.id);
                                             setTemplatesOpen(false);
                                         }}
                                         className={cn(

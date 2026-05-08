@@ -18,7 +18,7 @@ import { Badge } from '@/components/ui/badge'
 import { Slider } from '@/components/ui/slider'
 import { Switch } from '@/components/ui/switch'
 import { cn } from '@/lib/utils'
-import { getProject } from '@/lib/mock'
+import { projects } from '@/lib/projects'
 import { getDefaultOutputProfile, getOutputProfileAspectRatio } from '@/lib/media/source-profile'
 import type { OutputProfile } from '@/lib/types'
 
@@ -27,7 +27,7 @@ const OUTPUT_PRESETS: OutputProfile[] = ['source', '9:16', '1:1', '4:5', '16:9']
 export default function ExportPage() {
   const params = useParams<{ id: string }>()
   const projectId = params.id
-  const project = getProject(projectId)
+  const project = projects.get(projectId)
 
   const [split, setSplit] = React.useState([52])
   const [preset, setPreset] = React.useState<OutputProfile>(() =>
