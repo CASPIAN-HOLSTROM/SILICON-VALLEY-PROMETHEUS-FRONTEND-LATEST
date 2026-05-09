@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic'
 import { usePathname } from 'next/navigation'
 
 import { DashboardSidebar } from '@/components/dashboard-sidebar'
+import { MobileNav } from '@/components/mobile-nav'
 
 const IsoLevelWarp = dynamic(() => import('@/components/ui/isometric-wave-grid-background'), {
   ssr: false,
@@ -41,7 +42,9 @@ export function WorkspaceFrame({ children }: { children: React.ReactNode }) {
       <div className="relative z-10 flex h-full min-h-0 w-full">
         {shouldRenderSidebar ? <DashboardSidebar /> : null}
 
-        <div className="relative z-10 flex h-full min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
+        <div className="relative z-10 flex h-full min-h-0 flex-1 flex-col overflow-hidden pb-16 lg:pb-0">{children}</div>
+        
+        {shouldRenderWorkspaceShell && <MobileNav />}
       </div>
     </div>
   )

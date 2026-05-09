@@ -3968,7 +3968,7 @@ export default function EditorPage() {
         projectId,
         projectTitle: project?.title ?? 'Untitled Project',
         prompt,
-        jobId: nextJob.id,
+        jobId: nextJob!.id,
         sourceLabel: sourceAssetLabel ?? project?.title ?? null,
         styleTemplate: request.styleTemplate,
       })
@@ -3984,20 +3984,21 @@ export default function EditorPage() {
         void startPreviewPlayback()
       }
 
-      toast.success(`Edit job ${nextJob.id.slice(0, 6)} started.`)
+      toast.success(`Edit job ${nextJob!.id.slice(0, 6)} started.`)
 
       if (cinematicRegistry) {
         const refinedPlan = buildCinematicAnimationPlan({
           projectId,
-          input: nextJob.input,
-          transcript: jobWithFallbackPlan.artifacts.transcript,
-          scenes: jobWithFallbackPlan.artifacts.scenes,
-          highlights: jobWithFallbackPlan.artifacts.highlights,
-          brollSuggestions: jobWithFallbackPlan.artifacts.brollSuggestions,
+          input: nextJob!.input,
+          transcript: jobWithFallbackPlan!.artifacts.transcript,
+          scenes: jobWithFallbackPlan!.artifacts.scenes,
+          highlights: jobWithFallbackPlan!.artifacts.highlights,
+          brollSuggestions: jobWithFallbackPlan!.artifacts.brollSuggestions,
           registry: cinematicRegistry,
         })
 
-        const refinedJob = setJobAnimationPlan(projectId, refinedPlan)
+        projects.setAnimationPlan(projectId, refinedPlan)
+        const refinedJob = projects.getJob(projectId)
         if (refinedJob) {
           setJob(refinedJob)
         }
@@ -4501,10 +4502,10 @@ export default function EditorPage() {
           </div>
         </header>
 
-        <main className="relative z-20 mx-auto flex min-h-0 w-full max-w-[1580px] flex-1 overflow-hidden px-3 py-3 lg:px-5 lg:py-4 xl:px-6">
+        <main className="relative z-20 mx-auto flex min-h-0 w-full max-w-[1580px] flex-1 flex-col overflow-y-auto overflow-x-hidden lg:overflow-hidden px-3 py-3 pb-24 lg:pb-4 lg:px-5 xl:px-6">
           <div
             className={cn(
-              'grid h-full min-h-0 w-full grid-rows-[minmax(0,1fr)] items-stretch gap-[clamp(0.75rem,1vw,1rem)] overflow-hidden',
+              'grid min-h-0 w-full items-stretch gap-[clamp(0.75rem,1vw,1rem)] lg:h-full lg:overflow-hidden lg:grid-rows-[minmax(0,1fr)]',
               isLeftPanelCollapsed
                 ? 'lg:grid-cols-[84px_minmax(0,1fr)] xl:grid-cols-[84px_minmax(0,1fr)_clamp(17rem,20vw,20.5rem)]'
                 : 'lg:grid-cols-[clamp(17rem,22vw,19.75rem)_minmax(0,1fr)] xl:grid-cols-[clamp(17rem,22vw,19.75rem)_minmax(0,1fr)_clamp(17rem,20vw,20.5rem)]',
@@ -4909,7 +4910,7 @@ export default function EditorPage() {
 
             <motion.aside
               layout
-              className="premium-ambient-panel premium-vignette-surface flex h-full min-h-0 flex-col overflow-hidden rounded-[28px] border border-white/8 bg-[#131317] overscroll-contain lg:col-span-2 xl:col-span-1"
+              className="premium-ambient-panel premium-vignette-surface flex min-h-0 flex-col overflow-hidden rounded-[28px] border border-white/8 bg-[#131317] overscroll-contain lg:col-span-2 xl:col-span-1 order-3 lg:order-none lg:h-full lg:min-h-0"
             >
               <LuxuryVignette tone="cool" />
               <motion.div
@@ -5347,4 +5348,10 @@ function InspectorMeta({
     </motion.div>
   )
 }
+
+
+
+
+
+
 

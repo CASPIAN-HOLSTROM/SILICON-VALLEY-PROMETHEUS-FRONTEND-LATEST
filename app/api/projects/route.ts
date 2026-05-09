@@ -62,8 +62,8 @@ export async function POST(request: Request) {
       thumbnail_url: body?.thumbnailUrl ?? null,
       preview_kind: body?.previewKind ?? null,
       source_asset_id: body?.sourceAssetId ?? null,
-      source_profile: (body?.sourceProfile as Record<string, unknown> | null | undefined) ?? null,
-      metadata: body?.metadata ?? {},
+      source_profile: ((body?.sourceProfile as Record<string, unknown> | null | undefined) ?? null) as any,
+      metadata: (body?.metadata ?? {}) as any,
     })
 
     return NextResponse.json({ project })

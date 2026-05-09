@@ -3,6 +3,8 @@ import { AssetItem, AssetKind } from '../types'
 import { getMusicShowcaseSeeds } from '../music-catalog'
 import { AssetLibrary, LibraryTab, ShowcaseItem, TabConfig } from './interface'
 
+export type { LibraryTab, ShowcaseItem, TabConfig, AssetLibrary }
+
 /**
  * CINEMATIC ASSETS DEEP MODULE
  * 
