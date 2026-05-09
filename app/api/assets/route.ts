@@ -67,7 +67,7 @@ export async function POST(request: Request) {
           projectId: body?.projectId ?? null,
           assetId,
         }),
-      metadata: body?.metadata ?? {},
+      metadata: (body?.metadata ?? {}) as any,
     })
 
     return NextResponse.json({ asset })

@@ -56,10 +56,10 @@ export async function PATCH(request: Request, contextValue: { params: Promise<{ 
       preview_kind: body?.previewKind ?? existingProject.previewKind ?? null,
       source_asset_id: body?.sourceAssetId ?? existingProject.sourceAssetId ?? null,
       source_profile:
-        (body?.sourceProfile as Record<string, unknown> | null | undefined) ??
+        ((body?.sourceProfile as Record<string, unknown> | null | undefined) ??
         (existingProject.sourceProfile as Record<string, unknown> | undefined) ??
-        null,
-      metadata: body?.metadata ?? {},
+        null) as any,
+      metadata: (body?.metadata ?? {}) as any,
     })
 
     return NextResponse.json({ project })

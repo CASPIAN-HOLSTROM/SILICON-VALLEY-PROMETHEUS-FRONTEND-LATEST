@@ -65,7 +65,7 @@ export async function POST(request: Request) {
           projectId: body.projectId,
           renderId,
         }),
-      metadata: body?.metadata ?? {},
+      metadata: (body?.metadata ?? {}) as any,
     })
 
     return NextResponse.json({ render })

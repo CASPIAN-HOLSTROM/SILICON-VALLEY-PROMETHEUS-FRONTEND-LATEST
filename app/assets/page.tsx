@@ -11,16 +11,26 @@ import {
 } from '@/components/ui/dialog'
 import { FileUpload } from '@/components/ui/file-upload'
 import {
-  CHARACTER_PREFERENCES_KEY,
   CinematicLibrary,
   FloatingPreferenceButton,
-  type LibraryTab,
-  type SavedCharacterPreference,
-  type ShowcaseItem,
 } from '@/components/assets/cinematic-library'
+import { type LibraryTab, type ShowcaseItem } from '@/lib/assets'
 import { PrometheusShell } from '@/components/prometheus-shell'
 import { readLocalStorageJSON, writeLocalStorageJSON } from '@/lib/storage'
 import type { AssetItem, AssetKind } from '@/lib/types'
+
+const CHARACTER_PREFERENCES_KEY = 'prometheus.assets.character-preferences'
+
+type SavedCharacterPreference = {
+  id: string
+  title: string
+  subtitle: string
+  image: string
+  imagePosition?: string
+  accent?: string
+  tab: LibraryTab
+  addedAt: string
+}
 
 const ASSETS_KEY = 'prometheus.assets.v1'
 

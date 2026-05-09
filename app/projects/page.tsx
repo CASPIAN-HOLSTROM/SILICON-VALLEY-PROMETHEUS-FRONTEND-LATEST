@@ -125,8 +125,8 @@ export default function ProjectsPage() {
   return (
     <PrometheusShell>
       <div className="h-full px-3 py-3 md:px-4 md:py-4">
-        <div className="mx-auto h-full max-w-[1500px] overflow-hidden rounded-[30px] border border-white/18 bg-[linear-gradient(145deg,rgba(255,255,255,0.09)_0%,rgba(255,255,255,0.03)_30%,rgba(7,7,12,0.76)_100%)] shadow-[0_48px_120px_-64px_rgba(0,0,0,0.94),inset_0_1px_0_rgba(255,255,255,0.24)] backdrop-blur-3xl">
-          <section className="h-full min-h-[calc(100vh-124px)] bg-[radial-gradient(130%_90%_at_80%_0%,rgba(183,123,255,0.18)_0%,rgba(92,70,140,0.08)_34%,rgba(0,0,0,0)_66%)] px-4 py-5 md:px-6">
+        <div className="mx-auto flex h-full max-w-[1500px] flex-col overflow-hidden rounded-[30px] border border-white/18 bg-[linear-gradient(145deg,rgba(255,255,255,0.09)_0%,rgba(255,255,255,0.03)_30%,rgba(7,7,12,0.76)_100%)] shadow-[0_48px_120px_-64px_rgba(0,0,0,0.94),inset_0_1px_0_rgba(255,255,255,0.24)] backdrop-blur-3xl">
+          <section className="flex flex-1 flex-col bg-[radial-gradient(130%_90%_at_80%_0%,rgba(183,123,255,0.18)_0%,rgba(92,70,140,0.08)_34%,rgba(0,0,0,0)_66%)] px-4 py-5 md:px-6 overflow-y-auto overflow-x-hidden">
             <div className="border-b border-white/12 pb-4">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div>

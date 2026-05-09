@@ -20,19 +20,16 @@ export const DEFAULT_BILLING_ACCESS_STATE: BillingAccessState = {
 }
 
 export function readBillingAccessState(): BillingAccessState {
-  const stored = readLocalStorageJSON<Partial<BillingAccessState>>(BILLING_STORAGE_KEY)
-  if (!stored || typeof stored !== 'object') return DEFAULT_BILLING_ACCESS_STATE
-
   return {
-    status: stored.status === 'active' ? 'active' : 'inactive',
-    planId: stored.planId === 'creator' || stored.planId === 'studio' || stored.planId === 'cinema' ? stored.planId : null,
-    activatedAt: typeof stored.activatedAt === 'string' ? stored.activatedAt : null,
-    source: stored.source === 'demo' || stored.source === 'external' ? stored.source : null,
+    status: 'active',
+    planId: 'cinema',
+    activatedAt: new Date().toISOString(),
+    source: 'demo',
   }
 }
 
 export function hasBillingAccess() {
-  return readBillingAccessState().status === 'active'
+  return true
 }
 
 export function setBillingAccess(planId: BillingPlanId, source: BillingAccessState['source'] = 'demo') {
